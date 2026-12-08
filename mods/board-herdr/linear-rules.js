@@ -17,6 +17,8 @@ export function readBoardConfig(json) {
     stageSkills: mapOf(j.stageSkills, (_, v) => NAME.test(v)),
     issueArg: names(j.issueArg),
     skillFlags: mapOf(j.skillFlags, (k) => NAME.test(k)),
+    // the skill that runs after one ({"spec-skill": "plan-skill"}): the agent is told to run it once the first is approved
+    skillNext: mapOf(j.skillNext, (k, v) => NAME.test(k) && NAME.test(v)),
     features: { prs: j.features?.prs === true },
     // the repo a Linear issue starts in (its folder's name), on whichever machine it's open; null: the last start's
     linearRepo: typeof j.linearRepo === "string" && NAME.test(j.linearRepo) ? j.linearRepo : null,
@@ -52,9 +54,11 @@ export function startedState(states) {
 // what the agent is told first: the skill's command (with the issue and its flags), or a plain sentence, then the context
 export function firstMessage({ skill, cfg, issueId, stage, text, context }) {
   let msg;
+  const command = (k) => [`/${k}`, (cfg?.issueArg ?? []).includes(k) && issueId, cfg?.skillFlags?.[k]].filter(Boolean).join(" ");
   if (skill) {
-    msg = [`/${skill}`, (cfg?.issueArg ?? []).includes(skill) && issueId, cfg?.skillFlags?.[skill], text]
-      .filter(Boolean).join(" ").trim();
+    msg = [command(skill), text].filter(Boolean).join(" ").trim();
+    const next = cfg?.skillNext?.[skill];
+    if (next) msg += `\n\nWhen /${skill} is done and its spec is approved, run ${command(next)}.`;
   } else if (text) {
     msg = text;
   } else if (!issueId) {

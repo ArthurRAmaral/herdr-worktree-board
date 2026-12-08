@@ -458,8 +458,11 @@ function worktrees() {
       .sort((x, y) => RANK[y.a.status] - RANK[x.a.status] || y.at - x.at);
     const mainAt = mainAgent(ags.map((x) => x.a.address), parentOf);
     const main = ags.find((x) => x.a.address === mainAt) ?? null;
+    // its terminals: each tab with no agent in it (not put away), named as Herdr's tab bar names it
+    const agentTabs = new Set(ags.map((x) => x.a.tab));
+    const shells = s.tabs.filter((tb) => !agentTabs.has(tb.id) && !tb.settled);
     return {
-      key: s.id, space: s, agents: ags, main, subs: ags.flatMap((x) => x.subs), needs: ags.filter((x) => x.a.status === "blocked"),
+      key: s.id, space: s, agents: ags, shells, main, subs: ags.flatMap((x) => x.subs), needs: ags.filter((x) => x.a.status === "blocked"),
       status: s.status, stage: stageOf(s),
       at: Math.max(0, ...ags.map((x) => x.at), ...s.tabs.map((t) => t.changed_at ?? 0)),
       // one you gave the space, else New agent's title, else what its agent says it's doing, else the branch
@@ -1863,6 +1866,26 @@ export default class Board extends View {
       .child(mono(10, a.status === "blocked" ? C.you : C.dim, age));
   }
 
+  // a terminal tab on a card: a click shows it beside the board, a double click full screen
+  shellLine(t, tb) {
+    const pane = panes().find((p) => p.tab === tb.id && p.terminal);
+    const what = pane?.program?.name && pane.program.name !== tb.name ? pane.program.name : "";
+    return h_flex().id(`sh-${tb.id}`).w_full().h(24).px(4).gap(7).items_center().rounded(4).cursor_pointer()
+      .hover((st) => st.bg(C.raised))
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click((e, cx) => {
+        cx.stop_propagation();
+        if (e.click_count === 2) { this.goTo(cx, { ...t, main: null }, null); run("tab.select", { id: tb.id }); return; }
+        run("tab.select", { id: tb.id });
+        this.sel = t.key;
+        this.toSel ??= "reveal";
+        this.peekSpace(cx, t, "terminal");
+      })
+      .child(div().w(12).flex_none().flex().justify_center().child(mono(10, C.dim, ">_")))
+      .child(div().flex_1().min_w(0).truncate().font_family(SANS).text_size(12).text_color(C.soft).child(`Terminal ${tb.name}`))
+      .child(mono(10, C.dim, what));
+  }
+
   card(t) {
     const g = t.git, pr = t.pr, sel = t.key === this.sel;
     const facts = [];
@@ -1987,6 +2010,8 @@ export default class Board extends View {
       .when(t.agents.length > 0, (el) => el.child(v_flex().w_full().gap(1)
         .children(t.agents.slice(0, CARD_AGENTS).map((x) => this.agentLine(t, x)))
         .when(t.agents.length > CARD_AGENTS, (el) => el.child(div().px(4).child(mono(10, C.dim, `+${t.agents.length - CARD_AGENTS} more`))))))
+      // its terminals (the tabs with no agent), as Herdr's tabs name them
+      .when(t.shells.length > 0, (el) => el.child(v_flex().w_full().gap(1).children(t.shells.map((tb) => this.shellLine(t, tb)))))
       .when(!!q, (el) => el.child(this.askBox(t, q, qs.length - 1, sel)))
       .when(!!blocked && !q, (el) => el.child(v_flex().px(8).py(6).rounded(4).bg(C.youAsk)
         .child(mono(10, C.you, "ASKS YOU"))

@@ -8,6 +8,8 @@ Archived, Paused. Stages are labels you pick; only two act: Done removes the wor
 its tabs away. A card shows:
 
 - every agent working in that worktree, and the sub-agents they started, counted by status;
+- its terminals: each tab with no agent, named as Herdr's tabs name it (a click shows it beside the board, a double
+  click full screen);
 - its branch, commits, uncommitted lines, pull request and checks; when its agents opened more pull requests (in
   clones under the worktree's `repos/`, from another folder, or a review that checked someone's PR out under a
   name of its own), `3 PRs ▾` lists them all;
@@ -59,7 +61,8 @@ goes to its main agent, not a sub-agent that agent started.
     "skills": ["orchestrator", "plan-skill", "build-skill"],
     "stageSkills": { "todo": "plan-skill", "in_progress": "orchestrator" },
     "issueArg": ["plan-skill", "build-skill"],
-    "skillFlags": { "build-skill": "--sync-repos" }
+    "skillFlags": { "build-skill": "--sync-repos" },
+    "skillNext": { "spec-skill": "plan-skill" }
   }
   ```
 
@@ -67,6 +70,8 @@ goes to its main agent, not a sub-agent that agent started.
   - `stageSkills`: the skill a Linear card dropped on that column runs (`todo` is Planning).
   - `issueArg`: skills that take the issue ID as their first argument (`/plan-skill ENG-12`).
   - `skillFlags`: flags always passed to a skill.
+  - `skillNext`: the skill to run after one; the agent is told to run it (with the issue and its flags) once the first
+    is done and its spec approved, so a spec skill on Planning hands over to the plan skill.
 
   The agent starts as Claude Code on `/<skill> [ID] [flags] <your message>`, then the Context block with the issue;
   with an issue the message is optional. Where a column's skill isn't installed, the summary says so and won't start.

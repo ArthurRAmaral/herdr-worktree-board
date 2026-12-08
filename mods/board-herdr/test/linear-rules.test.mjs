@@ -5,7 +5,7 @@ import * as L from "../linear-rules.js";
 
 test("readBoardConfig: legacy orchestrate key", () => {
   assert.deepEqual(L.readBoardConfig({ orchestrate: "orch" }),
-    { skills: ["orch"], stageSkills: { in_progress: "orch" }, issueArg: [], skillFlags: {}, features: { prs: false }, linearRepo: null });
+    { skills: ["orch"], stageSkills: { in_progress: "orch" }, issueArg: [], skillFlags: {}, skillNext: {}, features: { prs: false }, linearRepo: null });
 });
 
 test("readBoardConfig: drops bad names and reads all keys", () => {
@@ -25,7 +25,7 @@ test("readBoardConfig: linearRepo, the repo a Linear issue starts in, a plain na
 });
 
 test("readBoardConfig: null gives empty lists and maps", () => {
-  assert.deepEqual(L.readBoardConfig(null), { skills: [], stageSkills: {}, issueArg: [], skillFlags: {}, features: { prs: false }, linearRepo: null });
+  assert.deepEqual(L.readBoardConfig(null), { skills: [], stageSkills: {}, issueArg: [], skillFlags: {}, skillNext: {}, features: { prs: false }, linearRepo: null });
 });
 
 test("issueFromBranch finds a known team's ID", () => {
@@ -103,4 +103,16 @@ test("readBoardConfig: features are off unless board.json turns them on with tru
   assert.deepEqual(L.readBoardConfig({ features: { prs: true } }).features, { prs: true });
   assert.deepEqual(L.readBoardConfig({ features: { prs: "yes" } }).features, { prs: false });
   assert.deepEqual(L.readBoardConfig({ features: true }).features, { prs: false });
+});
+
+test("readBoardConfig: skillNext maps a skill to the one that runs after it", () => {
+  const cfg = L.readBoardConfig({ skillNext: { "spec-skill": "plan-skill", bad: "x y" } });
+  assert.deepEqual(cfg.skillNext, { "spec-skill": "plan-skill" });
+  assert.deepEqual(L.readBoardConfig({}).skillNext, {});
+});
+
+test("firstMessage: a skill with a next one says to run it, with its issue and flags, once the first is approved", () => {
+  const cfg = { issueArg: ["spec-skill", "plan-skill"], skillFlags: { "plan-skill": "--sync-repos" }, skillNext: { "spec-skill": "plan-skill" } };
+  assert.equal(L.firstMessage({ skill: "spec-skill", cfg, issueId: "ENG-1", stage: "todo", text: "", context: [] }),
+    "/spec-skill ENG-1\n\nWhen /spec-skill is done and its spec is approved, run /plan-skill ENG-1 --sync-repos.");
 });

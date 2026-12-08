@@ -90,7 +90,9 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
     `↺ Restore agents (n)  R` when it has ones ended, the stages, `× Delete worktree…  ⌫` (for a worktree under any machine's
     `~/.herdr/worktrees`); a Linear card's: `↗ Open in Linear  O` and Planning / In progress; the agents
     counted (`2 waiting · 1 working`) and, with sub-agents, `· 3 sub-agents` counted too; up to 4 agent lines (status
-    icon, program icon, what it says it's doing, a `+2` sub-agent pill, its age) and `+N more`; the question box; the
+    icon, program icon, what it says it's doing, a `+2` sub-agent pill, its age) and `+N more`; a line per terminal tab (each tab with no agent, not put away: `>_`, `Terminal <tab name>` as
+    Herdr's tabs name it, the program it runs at the right; a click shows it beside the board with its terminal
+    focused, a double click full screen); the question box; the
     facts (`3 commits`, `2 uncommitted`, `+120 −8`, `1 unpushed`, `PR #42`, `✓ checks` / `✗ checks` / `checks running`,
     `conflicts`, `merge blocked`, `behind base`, and in Done `deletes in 2d` or `uncommitted: won't
     auto-delete`); then the actions. A card where someone waits is `#1b1912`; the selected card has an accent border.
@@ -453,7 +455,7 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
 - `~/.config/herdr-app/board.json` is optional: `skills` (the skills New agent offers, each found in
   `~/.claude/skills/<name>/SKILL.md` or the repo's `.claude/skills/<name>/SKILL.md` on that machine), `stageSkills`
   (`{"todo": …, "in_progress": …}`: what a Linear card dropped there runs), `issueArg` (skills whose first argument is
-  the issue ID), `skillFlags` (flags always passed) and `features` (`{"prs": true}` turns on the PRs view). The older `{"orchestrate": "<skill>"}` reads as that skill for
+  the issue ID), `skillFlags` (flags always passed), `skillNext` (`{"a": "b"}`: a start on `a` ends its first message with `When /a is done and its spec is approved, run /b [ID] [flags].`) and `features` (`{"prs": true}` turns on the PRs view). The older `{"orchestrate": "<skill>"}` reads as that skill for
   In progress. Claude Code starts on `/<skill> [ID] [flags] <your message>` and the Context. Pure rules (this file,
   the issue in a branch, which drops start, the started state, the first message, the column's filter) in
   `linear-rules.js`; Markdown to a page in `md-html.js`.
