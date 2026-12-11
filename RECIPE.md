@@ -233,6 +233,8 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
   when both); a Planning card with one shows `📄 Plan ready`. A click opens a local HTML as it is; Markdown, or a file
   on another machine (read with `readTextFile(…, {on})`), is written as a page under `~/.config/herdr-app/cache/plans/`
   and opened.
+- **Specs.** The same read finds the newest product spec (`tmp/*/*-spec-v<N>.md` or `.html`, by version, the HTML
+  when both); a Planning or In progress card with one shows `📄 Spec` (`#6fb3f2`), opened as a plan is.
 - **Worktrees, not agents.** Each Herdr space is one card. Its main agent, where a click on the worktree goes, is one
   no other agent in that space started (by the `parent` chain), the one with no parent at all first, then the oldest
   (hc addresses count up in base 36: `t9z` before `ta0`); never a sub-agent.

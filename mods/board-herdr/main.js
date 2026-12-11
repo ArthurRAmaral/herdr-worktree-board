@@ -180,6 +180,10 @@ r=$(git rev-parse --show-toplevel)
 f=$(ls -t "$r"/tmp/*/plan/report.md "$r"/tmp/*/plan/report.html 2>/dev/null | head -n 1)
 [ -n "$f" ] && [ -f "\${f%/*}/report.html" ] && f="\${f%/*}/report.html"
 echo "plan=$f"
+# the newest product spec a discovery skill left (tmp/<issue>/<issue>-spec-v<N>.md|html), its HTML when it wrote one
+f=$(ls "$r"/tmp/*/*-spec-v*.md "$r"/tmp/*/*-spec-v*.html 2>/dev/null | sed 's/\\.[a-z]*$//' | sort -V | tail -n 1)
+if [ -n "$f" ]; then if [ -f "$f.html" ]; then f="$f.html"; else f="$f.md"; fi; fi
+echo "spec=$f"
 # its own clones under repos/ (a folder of their own, not a worktree), whose branches can have pull requests too
 # (an if, not &&: a last folder that isn't a clone would end the script non-zero, and the board drops such a read)
 for c in "$r"/repos/*/; do if [ -d "$c.git" ]; then echo "clone=\${c%/}"; fi; done`;
@@ -344,6 +348,7 @@ function parseGit(stdout) {
     unpushed: int(v.unpushed),
     lines: v.diff ? { added: ins ? Number(ins[1]) : 0, removed: del ? Number(del[1]) : 0 } : null,
     plan: v.plan || null,
+    spec: v.spec || null,
     commits: (v.commits ?? "").split(" ").filter(Boolean),
     clones: String(stdout ?? "").split("\n").filter((l) => l.startsWith("clone=")).map((l) => l.slice(6).trim()).filter(Boolean),
   };
@@ -1913,6 +1918,7 @@ export default class Board extends View {
     const unread = isUnread(t.key);
     const others = t.prList.filter((p) => p.url !== pr?.url);
     const labels = labelsOf(labelMap(), t.key);
+    const showSpec = !!g?.spec && (t.stage === "todo" || t.stage === "in_progress");
     const parked = parkedCount((shared(PARKED) ?? {})[t.key]);
     if (parked) facts.push([`${plural(parked, "agent")} ended`, C.muted]);
     const left = this.doneLeft(t);
@@ -1987,7 +1993,7 @@ export default class Board extends View {
           .child(div().w(7).h(7).rounded(4).bg(C.land)).child(mono(10, C.land, "unread")))))
       // its links, on a row of their own so the stage button above always fits: the Linear issue, and in Planning the
       // plan its skill wrote, to read in the browser
-      .when(!!iss || (t.stage === "todo" && !!g?.plan) || others.length > 0 || labels.length > 0, (el) => el.child(h_flex().w_full().flex_wrap().gap(6).items_center()
+      .when(!!iss || (t.stage === "todo" && !!g?.plan) || showSpec || others.length > 0 || labels.length > 0, (el) => el.child(h_flex().w_full().flex_wrap().gap(6).items_center()
         // its labels: a click shows only the cards with that one
         .children(labels.map((l) => this.labelPill(`lbl-${t.key}-${l}`, l)))
         .when(!!iss, (el) => el.child(this.linkPill(`iss-${t.key}`, `↗ ${iss.id}`, REF_KINDS.linear[1],
@@ -2001,6 +2007,12 @@ export default class Board extends View {
           (cx) => cx.spawn(async () => {
             try { await openPlan(g.plan, t.machine, `${iss?.id ?? t.name} plan`); }
             catch (e) { notify({ title: "Couldn't open the plan", body: String(e.message ?? e), level: "error" }); }
+          }))))
+        // the product spec its discovery skill wrote, in Planning and In progress
+        .when(showSpec, (el) => el.child(this.linkPill(`spec-${t.key}`, "📄 Spec", C.done,
+          (cx) => cx.spawn(async () => {
+            try { await openPlan(g.spec, t.machine, `${iss?.id ?? t.name} spec`); }
+            catch (e) { notify({ title: "Couldn't open the spec", body: String(e.message ?? e), level: "error" }); }
           }))))))
       // the agents, counted by status, then each one
       .child(h_flex().w_full().flex_wrap().gap(10).items_center()

@@ -2,7 +2,7 @@
 // board throws away a read that exits non-zero, so the script must end well whatever the folder has.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -61,5 +61,19 @@ test("GIT: the commits the branch has over the default one, for a PR whose branc
     const r = run(dir);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, new RegExp(`^commits=${head} ${prev} *$`, "m"));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("GIT: a discovery spec (tmp/<ISSUE>/<ISSUE>-spec-v<N>.md|html): the newest version, its HTML when there", () => {
+  const dir = repo();
+  try {
+    const d = join(dir, "tmp", "ENG-1");
+    mkdirSync(d, { recursive: true });
+    writeFileSync(join(d, "ENG-1-spec-v1.md"), "a");
+    writeFileSync(join(d, "ENG-1-spec-v2.md"), "b");
+    writeFileSync(join(d, "ENG-1-spec-v2.html"), "c");
+    const r = run(dir);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^spec=.*\/tmp\/ENG-1\/ENG-1-spec-v2\.html$/m);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

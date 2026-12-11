@@ -79,6 +79,8 @@ goes to its main agent, not a sub-agent that agent started.
   still works.
 - **Plans**: a card in Planning shows `📄 Plan ready` when its worktree has `tmp/<ID>/plan/report.md` (or
   `report.html`), as a planning skill may write. A click opens it in the browser, the Markdown as a readable page.
+- **Specs**: a card in Planning or In progress shows `📄 Spec` when its worktree has a spec a discovery skill wrote
+  (`tmp/<ID>/<ID>-spec-v<N>.html` or `.md`, the newest version); a click opens it in the browser, also from another machine.
 - **Asks** (⌘⇧A): every question your agents ask, answered from the card or the panel without opening the terminal.
   This covers permission prompts, menus of options and turns that end with a plain-text question. It is built on
   [herdr-agent-ask](https://github.com/sachin-philip/herdr-agent-ask).
