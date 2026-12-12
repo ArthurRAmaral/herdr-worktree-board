@@ -16,7 +16,7 @@ its tabs away. A card shows:
 - the question an agent is waiting on, with every option in full to click (its column widens to fit them);
 - the machine it is on, when that isn't this one: a dashed outline around the card, like a box, and a tag with the
   machine's name, such as `devbox`, and `devbox · offline` while Herdr can't reach it;
-- the Linear issue it was started from (`↗ ENG-12`, which opens it), and in Planning, `📄 Plan ready` once a
+- the Linear issue it was started from (`↗ ENG-12`, which opens it), and in Planning or In progress, `📄 Plan ready` once a
   planning skill wrote its plan (below).
 
 The sidebar lists the worktrees by stage, each with its agents, in the order you drag them to. A click on a worktree
@@ -77,7 +77,7 @@ goes to its main agent, not a sub-agent that agent started.
   with an issue the message is optional. Where a column's skill isn't installed, the summary says so and won't start.
   Without the file, New agent and the Linear column work with no skill. The older `{ "orchestrate": "<skill>" }`
   still works.
-- **Plans**: a card in Planning shows `📄 Plan ready` when its worktree has `tmp/<ID>/plan/report.md` (or
+- **Plans**: a card in Planning or In progress shows `📄 Plan ready` when its worktree has `tmp/<ID>/plan/report.md` (or
   `report.html`), as a planning skill may write. A click opens it in the browser, the Markdown as a readable page.
 - **Specs**: a card in Planning or In progress shows `📄 Spec` when its worktree has a spec a discovery skill wrote
   (`tmp/<ID>/<ID>-spec-v<N>.html` or `.md`, the newest version); a click opens it in the browser, also from another machine.

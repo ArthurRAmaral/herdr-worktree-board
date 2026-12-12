@@ -1918,6 +1918,7 @@ export default class Board extends View {
     const unread = isUnread(t.key);
     const others = t.prList.filter((p) => p.url !== pr?.url);
     const labels = labelsOf(labelMap(), t.key);
+    const showPlan = !!g?.plan && (t.stage === "todo" || t.stage === "in_progress");
     const showSpec = !!g?.spec && (t.stage === "todo" || t.stage === "in_progress");
     const parked = parkedCount((shared(PARKED) ?? {})[t.key]);
     if (parked) facts.push([`${plural(parked, "agent")} ended`, C.muted]);
@@ -1993,7 +1994,7 @@ export default class Board extends View {
           .child(div().w(7).h(7).rounded(4).bg(C.land)).child(mono(10, C.land, "unread")))))
       // its links, on a row of their own so the stage button above always fits: the Linear issue, and in Planning the
       // plan its skill wrote, to read in the browser
-      .when(!!iss || (t.stage === "todo" && !!g?.plan) || showSpec || others.length > 0 || labels.length > 0, (el) => el.child(h_flex().w_full().flex_wrap().gap(6).items_center()
+      .when(!!iss || (showPlan) || showSpec || others.length > 0 || labels.length > 0, (el) => el.child(h_flex().w_full().flex_wrap().gap(6).items_center()
         // its labels: a click shows only the cards with that one
         .children(labels.map((l) => this.labelPill(`lbl-${t.key}-${l}`, l)))
         .when(!!iss, (el) => el.child(this.linkPill(`iss-${t.key}`, `↗ ${iss.id}`, REF_KINDS.linear[1],
@@ -2003,7 +2004,7 @@ export default class Board extends View {
           C.accent, (cx) => cx.spawn(async () => { await exec("open", [others[0].url]); }))))
         .when(t.prList.length > 1, (el) => el.child(this.linkPill(`prs-${t.key}`, `${t.prList.length} PRs ▾`, C.accent,
           () => openPrList(t.name, t.prList, true))))
-        .when(t.stage === "todo" && !!g?.plan, (el) => el.child(this.linkPill(`plan-${t.key}`, "📄 Plan ready", C.land,
+        .when(showPlan, (el) => el.child(this.linkPill(`plan-${t.key}`, "📄 Plan ready", C.land,
           (cx) => cx.spawn(async () => {
             try { await openPlan(g.plan, t.machine, `${iss?.id ?? t.name} plan`); }
             catch (e) { notify({ title: "Couldn't open the plan", body: String(e.message ?? e), level: "error" }); }

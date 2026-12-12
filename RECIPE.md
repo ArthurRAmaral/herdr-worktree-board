@@ -84,7 +84,7 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
     20 px link pills under the title: `↗ ENG-12` (`#8b93f8`, opens the issue), its other pull requests (one:
     `↗ api#12`; several: `3 PRs ▾`, a scrollable list of `repo#n`, draft, checks and title, each opening on GitHub; a
     popup takes its content's height, so the list has a max height, not `flex_1`, which would leave it empty)
-    and, in Planning, `📄 Plan ready` (`#53cf91`, opens the plan); marked unread, a green bar and `● unread` by the
+    and, in Planning or In progress, `📄 Plan ready` (`#53cf91`, opens the plan); marked unread, a green bar and `● unread` by the
     title. A right-click opens its menu at the pointer: `● Mark as unread  U` (or `○ Mark as read`), `⇅ Pull requests
     (3)  P` when it has several, `# Labels…  T`, `✎ Rename…  N`, `■ End agents (n)  E` when it has agents that can come back,
     `↺ Restore agents (n)  R` when it has ones ended, the stages, `× Delete worktree…  ⌫` (for a worktree under any machine's
@@ -230,7 +230,7 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
   in the space with it when that terminal is gone, and forgets the ones it brought back. A space that is gone drops
   its record.
 - **Plans.** git's read of each worktree also looks for the newest `tmp/*/plan/report.md` or `report.html` (the HTML
-  when both); a Planning card with one shows `📄 Plan ready`. A click opens a local HTML as it is; Markdown, or a file
+  when both); a Planning or In progress card with one shows `📄 Plan ready`. A click opens a local HTML as it is; Markdown, or a file
   on another machine (read with `readTextFile(…, {on})`), is written as a page under `~/.config/herdr-app/cache/plans/`
   and opened.
 - **Specs.** The same read finds the newest product spec (`tmp/*/*-spec-v<N>.md` or `.html`, by version, the HTML
@@ -541,7 +541,7 @@ done `#53cf91`); text is Geist (UI) and JetBrains Mono (numbers, labels, termina
   back; onto Planning it opens `Start <ID>?`; E then Esc returns to it; Esc closes everything and the issue stays.
   ⏎ starts a worktree on Linear's branch name with the column's skill; the card shows `↗ <ID>` and the issue leaves
   the column. Onto In progress, the issue is In Progress in Linear within a minute.
-- A Planning card whose worktree has `tmp/<ID>/plan/report.md` shows `📄 Plan ready`, which opens it as a page.
+- A Planning or In progress card whose worktree has `tmp/<ID>/plan/report.md` shows `📄 Plan ready`, which opens it as a page.
 - ⌘W on a worktree's last tab opens Remove worktree; after it, `git worktree list` no longer has it and the branch
   remains.
 - A clean worktree in Done with its time 3 days back is removed within a minute (space closed, branch kept, a toast); one
